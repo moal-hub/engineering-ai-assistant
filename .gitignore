@@ -1,0 +1,27 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets - never commit these
+.env
+
+# Uploaded user files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Editor / OS
+.vscode/
+.DS_Store
+
+# Local SQLite database
+backend/data/
+
+# Downloaded embedding model
+backend/models_cache/
+# Additional protection
+.env.*
+sample_documents/
+*backup*
+*.log
