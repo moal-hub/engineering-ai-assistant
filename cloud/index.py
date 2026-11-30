@@ -65,4 +65,5 @@ async def chat(request: Request):
             yield event({'type':'error','message':'Cloud AI unavailable. Check model availability or try again later.'})
     return StreamingResponse(run(),media_type='text/event-stream',headers={'Cache-Control':'no-store'})
 
-app.mount('/',StaticFiles(directory=Path(__file__).parent/'public',html=True),name='frontend')
+if (Path(__file__).parent / "public").is_dir():
+    app.mount("/", StaticFiles(directory=Path(__file__).parent / "public", html=True), name="frontend")
