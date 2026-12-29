@@ -251,14 +251,17 @@ function btn(){$('#send').innerHTML=ic(busy()?'stop':'send');$('#send').title=bu
 async function send(text){text=(text||'').trim();if(!text||busy())return;const c=cur()||(newChat(),cur());
  if(editIdx!==null){c.messages.splice(editIdx);editIdx=null}
  $('#q').value='';fit();run(c,text)}
-async function run(c,text){if(!code()){const k=prompt('Enter demo access code (leave blank for public demo)');if(k===null)return;localStorage.setItem('code',k)}c.messages.push({role:'user',content:text});if(c.title==='New chat')c.title=text.slice(0,48);
+async function run(c,text){c.messages.push({role:'user',content:text});if(c.title==='New chat')c.title=text.slice(0,48);
  const a={role:'assistant',content:'',streaming:true};c.messages.push(a);renderConvs();renderChat();
  const hist=c.messages.slice(-8,-2).filter(m=>m.content&&!m.error).map(({role,content})=>({role,content}));
  ctl=new AbortController();btn();let raf=0;const live=()=>$('#wrap').lastElementChild?.querySelector('.body');
  const upd=()=>{raf=0;const el=live();if(el)paint(el,a);$('#chat').scrollTop=$('#chat').scrollHeight};
- try{const r=await fetch('/chat/stream',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-Access-Code':code()},
+ try{const ask=()=>fetch('/chat/stream',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-Access-Code':code()},
    body:JSON.stringify({message:text,mode,history:hist,document_ids:[...sel],model:S.model||null,temperature:S.temp,max_tokens:S.max})});
-  if(r.status===401){localStorage.removeItem('code');} if(!r.ok){let d='';try{d=(await r.json()).detail}catch{}throw Error(d||'Server error ('+r.status+')')}
+  let r=await ask();
+  if(r.status===401){const k=prompt('Enter the access code');if(k!==null){localStorage.setItem('code',k);r=await ask()}}
+  if(r.status===401)localStorage.removeItem('code');
+  if(!r.ok){let d='';try{d=(await r.json()).detail}catch{}throw Error(d||'Server error ('+r.status+')')}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
   for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
    while((k=buf.indexOf('\n\n'))>=0){const line=buf.slice(0,k).replace(/^data: /,'');buf=buf.slice(k+2);if(!line)continue;let ev;try{ev=JSON.parse(line)}catch{continue}
